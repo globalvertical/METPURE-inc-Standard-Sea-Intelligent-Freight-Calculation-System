@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Cost Calculator - METPURE inc</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a3a6c 0%, #D4AF37 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .logo-section h1 {
+            color: #1a3a6c;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .logo-section p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .whatsapp-btn:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: #f1f5fd;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: #1a3a6c;
+            border-bottom: 3px solid #D4AF37;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-section h2 {
+            color: #1a3a6c;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .input-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .input-table th, .input-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .input-table th {
+            background-color: #f1f5fd;
+            font-weight: 600;
+            color: #1a3a6c;
+        }
+        
+        .input-table input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #1a3a6c;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0f2752;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-warning {
+            background-color: #D4AF37;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #b8941f;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .results-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .results-section h2 {
+            color: #1a3a6c;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .results-table th, .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .results-table th {
+            background-color: #f1f5fd;
+            font-weight: 600;
+            color: #1a3a6c;
+        }
+        
+        .summary-section {
+            background-color: #f1f5fd;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-section h2 {
+            color: #1a3a6c;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .summary-total {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1a3a6c;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #D4AF37;
+        }
+        
+        .pricing-table {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .table-header {
+            background-color: #1a3a6c;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .table-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .table-content {
+            padding: 0;
+        }
+        
+        .table-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table-content th, .table-content td {
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .table-content th {
+            background-color: #f1f5fd;
+            font-weight: 600;
+            color: #1a3a6c;
+        }
+        
+        .table-content tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .highlight {
+            background-color: #f1f5fd;
+            font-weight: 600;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .input-table th, .input-table td,
+            .results-table th, .results-table td,
+            .table-content th, .table-content td {
+                padding: 8px 5px;
+                font-size: 14px;
+            }
+            
+            .tab-content {
+                padding: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>Shipping Cost Calculator</h1>
+                <p>METPURE inc</p>
+            </div>
+            <a href="https://wa.me/8618664051817" class="whatsapp-btn" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                GlobalVertical
+            </a>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="carton">Carton Packaging</div>
+            <div class="tab" data-tab="pallet">Pallet Packaging</div>
+        </div>
+        
+        <!-- Carton Packaging Tab -->
+        <div class="tab-content active" id="carton-tab">
+            <div class="input-section">
+                <h2>Carton Details <button class="btn btn-primary" id="add-carton-row">Add Carton</button></h2>
+                <table class="input-table" id="carton-input-table">
+                    <thead>
+                        <tr>
+                            <th>Length (CM)</th>
+                            <th>Width (CM)</th>
+                            <th>Height (CM)</th>
+                            <th>Weight per Carton (KG)</th>
+                            <th>Number of Cartons</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carton-input-body">
+                        <tr>
+                            <td><input type="number" min="1" class="carton-length" value="40"></td>
+                            <td><input type="number" min="1" class="carton-width" value="30"></td>
+                            <td><input type="number" min="1" class="carton-height" value="20"></td>
+                            <td><input type="number" min="0.1" step="0.1" class="carton-weight" value="10"></td>
+                            <td><input type="number" min="1" class="carton-quantity" value="1"></td>
+                            <td><button class="btn btn-danger remove-row">Remove</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="action-buttons">
+                    <button class="btn btn-success" id="calculate-carton">Calculate</button>
+                    <button class="btn btn-warning" id="save-carton-data">Save Data</button>
+                    <button class="btn btn-primary" id="export-carton-excel">Export to Excel</button>
+                    <button class="btn btn-danger" id="clear-carton-data">Clear All</button>
+                </div>
+            </div>
+            
+            <div class="results-section" id="carton-results" style="display: none;">
+                <h2>Calculation Results</h2>
+                <table class="results-table" id="carton-results-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Dimensions (CM)</th>
+                            <th>Actual Weight (KG)</th>
+                            <th>Volumetric Weight (KG)</th>
+                            <th>Chargeable Weight (KG)</th>
+                            <th>Quantity</th>
+                            <th>Total Chargeable Weight (KG)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carton-results-body">
+                        <!-- Results will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="summary-section" id="carton-summary" style="display: none;">
+                <h2>Shipping Cost Summary</h2>
+                <div class="summary-item">
+                    <span>Total Chargeable Weight:</span>
+                    <span id="carton-total-weight">0 KG</span>
+                </div>
+                <div class="summary-item">
+                    <span>Applicable Price Range:</span>
+                    <span id="carton-price-range">-</span>
+                </div>
+                <div class="summary-item">
+                    <span>Price per KG:</span>
+                    <span id="carton-price-per-kg">$0.00</span>
+                </div>
+                <div class="summary-item summary-total">
+                    <span>Total Shipping Cost:</span>
+                    <span id="carton-total-cost">$0.00</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pallet Packaging Tab -->
+        <div class="tab-content" id="pallet-tab">
+            <div class="input-section">
+                <h2>Pallet Details <button class="btn btn-primary" id="add-pallet-row">Add Pallet</button></h2>
+                <table class="input-table" id="pallet-input-table">
+                    <thead>
+                        <tr>
+                            <th>Length (CM)</th>
+                            <th>Width (CM)</th>
+                            <th>Height (CM)</th>
+                            <th>Weight per Pallet (KG)</th>
+                            <th>Number of Pallets</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pallet-input-body">
+                        <tr>
+                            <td><input type="number" min="1" class="pallet-length" value="120"></td>
+                            <td><input type="number" min="1" class="pallet-width" value="100"></td>
+                            <td><input type="number" min="1" class="pallet-height" value="150"></td>
+                            <td><input type="number" min="0.1" step="0.1" class="pallet-weight" value="500"></td>
+                            <td><input type="number" min="1" class="pallet-quantity" value="1"></td>
+                            <td><button class="btn btn-danger remove-row">Remove</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="action-buttons">
+                    <button class="btn btn-success" id="calculate-pallet">Calculate</button>
+                    <button class="btn btn-warning" id="save-pallet-data">Save Data</button>
+                    <button class="btn btn-primary" id="export-pallet-excel">Export to Excel</button>
+                    <button class="btn btn-danger" id="clear-pallet-data">Clear All</button>
+                </div>
+            </div>
+            
+            <div class="results-section" id="pallet-results" style="display: none;">
+                <h2>Calculation Results</h2>
+                <table class="results-table" id="pallet-results-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Dimensions (CM)</th>
+                            <th>Actual Weight (KG)</th>
+                            <th>Volumetric Weight (KG)</th>
+                            <th>Chargeable Weight (KG)</th>
+                            <th>Quantity</th>
+                            <th>Total Chargeable Weight (KG)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pallet-results-body">
+                        <!-- Results will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="summary-section" id="pallet-summary" style="display: none;">
+                <h2>Shipping Cost Summary</h2>
+                <div class="summary-item">
+                    <span>Total Chargeable Weight:</span>
+                    <span id="pallet-total-weight">0 KG</span>
+                </div>
+                <div class="summary-item">
+                    <span>Applicable Price Range:</span>
+                    <span id="pallet-price-range">-</span>
+                </div>
+                <div class="summary-item">
+                    <span>Price per KG:</span>
+                    <span id="pallet-price-per-kg">$0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Pallet Handling Fee:</span>
+                    <span>$75.00</span>
+                </div>
+                <div class="summary-item summary-total">
+                    <span>Total Shipping Cost:</span>
+                    <span id="pallet-total-cost">$0.00</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pricing-table">
+            <div class="table-header">
+                <h2>Sea Freight DDP Pricing</h2>
+                <p>All prices are per kilogram (KG)</p>
+            </div>
+            <div class="table-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Weight Range (KGS)</th>
+                            <th>Price per KG (USD)</th>
+                            <th>Estimated Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>100 - 499 KGS</td>
+                            <td>$1.15</td>
+                            <td>$115 - $573.85</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>500 - 999 KGS</td>
+                            <td>$0.98</td>
+                            <td>$490 - $979.02</td>
+                        </tr>
+                        <tr>
+                            <td>1000 - 1499 KGS</td>
+                            <td>$0.89</td>
+                            <td>$890 - $1,334.11</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>1500 - 1999 KGS</td>
+                            <td>$0.85</td>
+                            <td>$1,275 - $1,699.15</td>
+                        </tr>
+                        <tr>
+                            <td>2000 KGS and above</td>
+                            <td>$0.78</td>
+                            <td>$1,560+</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>For more information or to place an order, please contact us via WhatsApp</p>
+            <p>© 2023 METPURE inc. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Pricing data
+        const pricingData = [
+            { min: 100, max: 499, price: 1.15 },
+            { min: 500, max: 999, price: 0.98 },
+            { min: 1000, max: 1499, price: 0.89 },
+            { min: 1500, max: 1999, price: 0.85 },
+            { min: 2000, max: Infinity, price: 0.78 }
+        ];
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
+            });
+        });
+
+        // Add row functionality
+        document.getElementById('add-carton-row').addEventListener('click', () => {
+            addRow('carton');
+        });
+
+        document.getElementById('add-pallet-row').addEventListener('click', () => {
+            addRow('pallet');
+        });
+
+        function addRow(type) {
+            const tbody = document.getElementById(`${type}-input-body`);
+            const newRow = document.createElement('tr');
+            
+            newRow.innerHTML = `
+                <td><input type="number" min="1" class="${type}-length" value="${type === 'carton' ? '40' : '120'}"></td>
+                <td><input type="number" min="1" class="${type}-width" value="${type === 'carton' ? '30' : '100'}"></td>
+                <td><input type="number" min="1" class="${type}-height" value="${type === 'carton' ? '20' : '150'}"></td>
+                <td><input type="number" min="0.1" step="0.1" class="${type}-weight" value="${type === 'carton' ? '10' : '500'}"></td>
+                <td><input type="number" min="1" class="${type}-quantity" value="1"></td>
+                <td><button class="btn btn-danger remove-row">Remove</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+            
+            // Add event listener to the new remove button
+            newRow.querySelector('.remove-row').addEventListener('click', function() {
+                if (tbody.children.length > 1) {
+                    tbody.removeChild(newRow);
+                } else {
+                    alert('You need at least one row!');
+                }
+            });
+        }
+
+        // Remove row functionality
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('remove-row')) {
+                const row = e.target.closest('tr');
+                const tbody = row.parentNode;
+                
+                if (tbody.children.length > 1) {
+                    tbody.removeChild(row);
+                } else {
+                    alert('You need at least one row!');
+                }
+            }
+        });
+
+        // Calculate functions
+        document.getElementById('calculate-carton').addEventListener('click', () => {
+            calculateShipping('carton');
+        });
+
+        document.getElementById('calculate-pallet').addEventListener('click', () => {
+            calculateShipping('pallet');
+        });
+
+        function calculateShipping(type) {
+            const rows = document.querySelectorAll(`#${type}-input-body tr`);
+            let totalChargeableWeight = 0;
+            const resultsBody = document.getElementById(`${type}-results-body`);
+            resultsBody.innerHTML = '';
+            
+            rows.forEach((row, index) => {
+                const length = parseFloat(row.querySelector(`.${type}-length`).value) || 0;
+                const width = parseFloat(row.querySelector(`.${type}-width`).value) || 0;
+                const height = parseFloat(row.querySelector(`.${type}-height`).value) || 0;
+                const weight = parseFloat(row.querySelector(`.${type}-weight`).value) || 0;
+                const quantity = parseInt(row.querySelector(`.${type}-quantity`).value) || 0;
+                
+                const volumetricWeight = (length * width * height) / 6000;
+                const chargeableWeight = Math.max(weight, volumetricWeight);
+                const totalItemChargeableWeight = chargeableWeight * quantity;
+                
+                totalChargeableWeight += totalItemChargeableWeight;
+                
+                // Add to results table
+                const resultRow = document.createElement('tr');
+                resultRow.innerHTML = `
+                    <td>Item ${index + 1}</td>
+                    <td>${length} × ${width} × ${height}</td>
+                    <td>${weight.toFixed(2)} KG</td>
+                    <td>${volumetricWeight.toFixed(2)} KG</td>
+                    <td>${chargeableWeight.toFixed(2)} KG</td>
+                    <td>${quantity}</td>
+                    <td>${totalItemChargeableWeight.toFixed(2)} KG</td>
+                `;
+                resultsBody.appendChild(resultRow);
+            });
+            
+            // Find applicable price
+            let applicablePrice = 0;
+            let priceRange = '';
+            
+            for (const range of pricingData) {
+                if (totalChargeableWeight >= range.min && totalChargeableWeight <= range.max) {
+                    applicablePrice = range.price;
+                    priceRange = `${range.min} - ${range.max === Infinity ? '∞' : range.max} KGS`;
+                    break;
+                }
+            }
+            
+            // If weight is below minimum, use the first tier
+            if (totalChargeableWeight < 100) {
+                applicablePrice = pricingData[0].price;
+                priceRange = `${pricingData[0].min} - ${pricingData[0].max} KGS`;
+            }
+            
+            // Calculate total cost
+            let totalCost = totalChargeableWeight * applicablePrice;
+            
+            // Add pallet fee if applicable
+            if (type === 'pallet') {
+                totalCost += 75;
+            }
+            
+            // Update summary
+            document.getElementById(`${type}-total-weight`).textContent = `${totalChargeableWeight.toFixed(2)} KG`;
+            document.getElementById(`${type}-price-range`).textContent = priceRange;
+            document.getElementById(`${type}-price-per-kg`).textContent = `$${applicablePrice.toFixed(2)}`;
+            document.getElementById(`${type}-total-cost`).textContent = `$${totalCost.toFixed(2)}`;
+            
+            // Show results and summary
+            document.getElementById(`${type}-results`).style.display = 'block';
+            document.getElementById(`${type}-summary`).style.display = 'block';
+        }
+
+        // Save data functions
+        document.getElementById('save-carton-data').addEventListener('click', () => {
+            saveData('carton');
+        });
+
+        document.getElementById('save-pallet-data').addEventListener('click', () => {
+            saveData('pallet');
+        });
+
+        function saveData(type) {
+            const rows = document.querySelectorAll(`#${type}-input-body tr`);
+            const data = [];
+            
+            rows.forEach(row => {
+                const length = parseFloat(row.querySelector(`.${type}-length`).value) || 0;
+                const width = parseFloat(row.querySelector(`.${type}-width`).value) || 0;
+                const height = parseFloat(row.querySelector(`.${type}-height`).value) || 0;
+                const weight = parseFloat(row.querySelector(`.${type}-weight`).value) || 0;
+                const quantity = parseInt(row.querySelector(`.${type}-quantity`).value) || 0;
+                
+                data.push({
+                    length,
+                    width,
+                    height,
+                    weight,
+                    quantity
+                });
+            });
+            
+            localStorage.setItem(`${type}Data`, JSON.stringify(data));
+            alert(`${type.charAt(0).toUpperCase() + type.slice(1)} data saved successfully!`);
+        }
+
+        // Load saved data on page load
+        window.addEventListener('load', () => {
+            loadData('carton');
+            loadData('pallet');
+        });
+
+        function loadData(type) {
+            const savedData = localStorage.getItem(`${type}Data`);
+            
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                const tbody = document.getElementById(`${type}-input-body`);
+                tbody.innerHTML = '';
+                
+                data.forEach(item => {
+                    const newRow = document.createElement('tr');
+                    
+                    newRow.innerHTML = `
+                        <td><input type="number" min="1" class="${type}-length" value="${item.length}"></td>
+                        <td><input type="number" min="1" class="${type}-width" value="${item.width}"></td>
+                        <td><input type="number" min="1" class="${type}-height" value="${item.height}"></td>
+                        <td><input type="number" min="0.1" step="0.1" class="${type}-weight" value="${item.weight}"></td>
+                        <td><input type="number" min="1" class="${type}-quantity" value="${item.quantity}"></td>
+                        <td><button class="btn btn-danger remove-row">Remove</button></td>
+                    `;
+                    
+                    tbody.appendChild(newRow);
+                    
+                    // Add event listener to the new remove button
+                    newRow.querySelector('.remove-row').addEventListener('click', function() {
+                        if (tbody.children.length > 1) {
+                            tbody.removeChild(newRow);
+                        } else {
+                            alert('You need at least one row!');
+                        }
+                    });
+                });
+            }
+        }
+
+        // Clear data functions
+        document.getElementById('clear-carton-data').addEventListener('click', () => {
+            clearData('carton');
+        });
+
+        document.getElementById('clear-pallet-data').addEventListener('click', () => {
+            clearData('pallet');
+        });
+
+        function clearData(type) {
+            if (confirm('Are you sure you want to clear all data?')) {
+                localStorage.removeItem(`${type}Data`);
+                const tbody = document.getElementById(`${type}-input-body`);
+                tbody.innerHTML = '';
+                
+                // Add one default row
+                const newRow = document.createElement('tr');
+                
+                newRow.innerHTML = `
+                    <td><input type="number" min="1" class="${type}-length" value="${type === 'carton' ? '40' : '120'}"></td>
+                    <td><input type="number" min="1" class="${type}-width" value="${type === 'carton' ? '30' : '100'}"></td>
+                    <td><input type="number" min="1" class="${type}-height" value="${type === 'carton' ? '20' : '150'}"></td>
+                    <td><input type="number" min="0.1" step="0.1" class="${type}-weight" value="${type === 'carton' ? '10' : '500'}"></td>
+                    <td><input type="number" min="1" class="${type}-quantity" value="1"></td>
+                    <td><button class="btn btn-danger remove-row">Remove</button></td>
+                `;
+                
+                tbody.appendChild(newRow);
+                
+                // Hide results and summary
+                document.getElementById(`${type}-results`).style.display = 'none';
+                document.getElementById(`${type}-summary`).style.display = 'none';
+                
+                alert(`${type.charAt(0).toUpperCase() + type.slice(1)} data cleared successfully!`);
+            }
+        }
+
+        // Export to Excel functions
+        document.getElementById('export-carton-excel').addEventListener('click', () => {
+            exportToExcel('carton');
+        });
+
+        document.getElementById('export-pallet-excel').addEventListener('click', () => {
+            exportToExcel('pallet');
+        });
+
+        function exportToExcel(type) {
+            // Get input data
+            const inputRows = document.querySelectorAll(`#${type}-input-body tr`);
+            const inputData = [];
+            
+            inputRows.forEach((row, index) => {
+                const length = parseFloat(row.querySelector(`.${type}-length`).value) || 0;
+                const width = parseFloat(row.querySelector(`.${type}-width`).value) || 0;
+                const height = parseFloat(row.querySelector(`.${type}-height`).value) || 0;
+                const weight = parseFloat(row.querySelector(`.${type}-weight`).value) || 0;
+                const quantity = parseInt(row.querySelector(`.${type}-quantity`).value) || 0;
+                
+                inputData.push({
+                    'Item': `Item ${index + 1}`,
+                    'Length (CM)': length,
+                    'Width (CM)': width,
+                    'Height (CM)': height,
+                    'Weight per Unit (KG)': weight,
+                    'Quantity': quantity
+                });
+            });
+            
+            // Get calculation results if available
+            const resultsSection = document.getElementById(`${type}-results`);
+            let resultsData = [];
+            
+            if (resultsSection.style.display !== 'none') {
+                const resultsRows = document.querySelectorAll(`#${type}-results-body tr`);
+                
+                resultsRows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    resultsData.push({
+                        'Item': cells[0].textContent,
+                        'Dimensions (CM)': cells[1].textContent,
+                        'Actual Weight (KG)': cells[2].textContent,
+                        'Volumetric Weight (KG)': cells[3].textContent,
+                        'Chargeable Weight (KG)': cells[4].textContent,
+                        'Quantity': cells[5].textContent,
+                        'Total Chargeable Weight (KG)': cells[6].textContent
+                    });
+                });
+            }
+            
+            // Get summary if available
+            const summarySection = document.getElementById(`${type}-summary`);
+            let summaryData = [];
+            
+            if (summarySection.style.display !== 'none') {
+                const totalWeight = document.getElementById(`${type}-total-weight`).textContent;
+                const priceRange = document.getElementById(`${type}-price-range`).textContent;
+                const pricePerKg = document.getElementById(`${type}-price-per-kg`).textContent;
+                const totalCost = document.getElementById(`${type}-total-cost`).textContent;
+                
+                summaryData.push({
+                    'Total Chargeable Weight': totalWeight,
+                    'Applicable Price Range': priceRange,
+                    'Price per KG': pricePerKg,
+                    'Total Shipping Cost': totalCost
+                });
+                
+                if (type === 'pallet') {
+                    summaryData[0]['Pallet Handling Fee'] = '$75.00';
+                }
+            }
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Add input data sheet
+            if (inputData.length > 0) {
+                const wsInput = XLSX.utils.json_to_sheet(inputData);
+                XLSX.utils.book_append_sheet(wb, wsInput, 'Input Data');
+            }
+            
+            // Add results data sheet
+            if (resultsData.length > 0) {
+                const wsResults = XLSX.utils.json_to_sheet(resultsData);
+                XLSX.utils.book_append_sheet(wb, wsResults, 'Calculation Results');
+            }
+            
+            // Add summary data sheet
+            if (summaryData.length > 0) {
+                const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, wsSummary, 'Cost Summary');
+            }
+            
+            // Export the workbook
+            XLSX.writeFile(wb, `${type}-shipping-calculator-${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+    </script>
+</body>
+</html>
